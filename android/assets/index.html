@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مواعيدي — تقويم ناعم</title>
+<style>
+:root{--bg:#E4E7EC;--ink:#2A2E36;--mut:#8A93A3;--acc:#FF6A2B;
+--sh-l:-8px -8px 16px rgba(255,255,255,.95);--sh-d:8px 8px 16px rgba(148,158,178,.55);
+--in-l:inset -5px -5px 10px rgba(255,255,255,.9);--in-d:inset 5px 5px 10px rgba(148,158,178,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic",system-ui,sans-serif;min-height:100vh;padding:18px 14px 110px}
+.wrap{max-width:520px;margin:0 auto}
+.card{background:var(--bg);border-radius:42px;padding:26px 22px 22px;box-shadow:var(--sh-l),var(--sh-d)}
+.raised{background:var(--bg);box-shadow:-6px -6px 12px rgba(255,255,255,.95),6px 6px 12px rgba(148,158,178,.5)}
+.inset{background:#DFE3E9;box-shadow:var(--in-l),var(--in-d)}
+.top{display:flex;align-items:center;gap:14px}
+.switch{position:relative;display:flex;width:230px;height:54px;border-radius:27px;padding:5px}
+.switch button{flex:1;border:0;background:none;font:inherit;font-weight:600;font-size:16px;color:var(--mut);cursor:pointer;z-index:1;transition:color .35s}
+.switch button.on{color:var(--ink)}
+.thumb{position:absolute;top:5px;inset-inline-start:5px;width:calc(50% - 5px);height:44px;border-radius:22px;transition:transform .55s cubic-bezier(.65,0,.25,1)}
+.switch.month .thumb{transform:translateX(-100%)}
+.iconbtn{margin-inline-start:auto;width:54px;height:54px;border:0;border-radius:50%;cursor:pointer;font-size:20px;color:var(--mut);display:grid;place-items:center;transition:transform .2s}
+.iconbtn:active{transform:scale(.94)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;margin:18px 4px 6px}
+.bignum{font-size:118px;font-weight:200;line-height:.95;letter-spacing:-4px;color:#EDF0F4;text-shadow:5px 5px 10px rgba(148,158,178,.75),-4px -4px 9px #fff;min-width:130px}
+.wd{font-size:26px;font-weight:600}
+.my{color:var(--mut);font-size:17px;margin-top:2px}
+.nav{display:flex;gap:10px;margin:10px 2px 16px}
+.nav button{border:0;border-radius:18px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;transition:transform .2s,color .2s}
+.nav button:active{transform:scale(.95);color:var(--acc)}
+.track{position:relative;border-radius:30px;padding:14px 10px 12px;overflow:hidden;transition:height .6s cubic-bezier(.65,0,.25,1)}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.dow span{font-size:13px;font-weight:600;color:#B3B9C4;padding-bottom:8px}
+.dow span:nth-child(6),.dow span:nth-child(7){color:var(--acc)}
+.grid{position:relative;z-index:1}
+.day{border:0;background:none;font:inherit;height:64px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:19px;font-weight:500;transition:color .3s;border-radius:18px}
+.day.dim{color:#B3B9C4}
+.day.sel{color:var(--acc);font-weight:700}
+.dots{display:flex;gap:4px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px rgba(255,106,43,.8)}
+.puck{position:absolute;z-index:0;width:calc((100% - 20px)/7 - 8px);height:58px;border-radius:18px;transition:transform .6s cubic-bezier(.65,0,.25,1),opacity .3s;pointer-events:none}
+.section{margin-top:22px}
+.section h2{font-size:19px;margin:0 6px 12px;display:flex;align-items:center;gap:8px}
+.section h2 small{color:var(--mut);font-weight:400;font-size:13px}
+.preview{border-radius:26px;padding:16px 18px;min-height:74px}
+.empty{color:var(--mut);font-size:16px;display:flex;align-items:center;gap:10px}
+.empty b{color:var(--acc);font-size:22px}
+.appt{display:flex;gap:12px;align-items:center;padding:10px 2px}
+.appt+.appt{border-top:1px solid rgba(148,158,178,.25)}
+.bar{width:4px;align-self:stretch;border-radius:2px;background:var(--acc);box-shadow:0 0 8px rgba(255,106,43,.7)}
+.time{color:var(--mut);font-size:14px;direction:ltr;unicode-bidi:embed;white-space:nowrap}
+.appt .t{font-weight:600;font-size:17px}
+.appt .p{color:var(--mut);font-size:14px}
+.del{margin-inline-start:auto;border:0;background:none;color:#C3C9D4;font-size:19px;cursor:pointer;padding:6px}
+.del:hover{color:var(--acc)}
+.task{display:flex;align-items:center;gap:12px;padding:11px 4px}
+.task+.task{border-top:1px solid rgba(148,158,178,.25)}
+.check{width:30px;height:30px;flex:none;border:0;border-radius:50%;cursor:pointer;color:var(--acc);font-size:16px;display:grid;place-items:center}
+.task.done .tt{color:var(--mut);text-decoration:line-through}
+.addrow{display:flex;gap:10px;margin-top:12px}
+.addrow input{flex:1;border:0;border-radius:20px;padding:14px 18px;font:inherit;font-size:16px;color:var(--ink);background:#DFE3E9;box-shadow:var(--in-l),var(--in-d);outline:none;min-width:0}
+.addrow button{border:0;border-radius:20px;padding:0 20px;font:inherit;font-weight:700;color:var(--acc);cursor:pointer}
+.fab{position:fixed;bottom:26px;inset-inline-end:26px;width:76px;height:76px;border:0;border-radius:50%;font-size:38px;font-weight:300;color:var(--acc);cursor:pointer;z-index:5;transition:transform .25s}
+.fab:active{transform:scale(.93)}
+.sheet{position:fixed;inset:0;background:rgba(42,46,54,.28);backdrop-filter:blur(3px);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.panel{background:var(--bg);width:min(520px,100%);border-radius:36px 36px 0 0;padding:26px 24px 34px;box-shadow:var(--sh-l),var(--sh-d);animation:up .45s cubic-bezier(.65,0,.25,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.panel h3{margin:0 0 18px;font-size:21px}
+.panel label{display:block;color:var(--mut);font-size:14px;margin:14px 4px 7px}
+.panel input,.panel select{width:100%;border:0;border-radius:18px;padding:14px 16px;font:inherit;font-size:16px;color:var(--ink);background:#DFE3E9;box-shadow:var(--in-l),var(--in-d);outline:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.save{width:100%;margin-top:24px;border:0;border-radius:22px;padding:16px;font:inherit;font-size:17px;font-weight:700;color:var(--acc);cursor:pointer}
+.toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-90px);background:var(--bg);border-radius:22px;padding:15px 22px;box-shadow:var(--sh-l),var(--sh-d);font-weight:600;z-index:20;transition:transform .5s cubic-bezier(.65,0,.25,1);max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.toast b{color:var(--acc)}
+@media(max-width:400px){.bignum{font-size:92px}.switch{width:200px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="card">
+  <div class="top">
+   <div class="switch inset" id="switch">
+    <div class="thumb raised"></div>
+    <button id="btnWeek" class="on">أسبوع</button>
+    <button id="btnMonth">شهر</button>
+   </div>
+   <button class="iconbtn raised" id="bell" title="تفعيل التنبيهات">🔔</button>
+  </div>
+  <div class="head">
+   <div class="bignum" id="bigNum">27</div>
+   <div><div class="wd" id="weekday"></div><div class="my" id="monthYear"></div></div>
+  </div>
+  <div class="nav">
+   <button class="raised" id="prev">‹ السابق</button>
+   <button class="raised" id="todayBtn">اليوم</button>
+   <button class="raised" id="next">التالي ›</button>
+  </div>
+  <div class="track inset" id="track">
+   <div class="dow"><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span><span>السبت</span></div>
+   <div class="puck raised" id="puck"></div>
+   <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="section">
+   <h2>مواعيد اليوم <small id="apptCount"></small></h2>
+   <div class="preview inset" id="apptList"></div>
+  </div>
+
+  <div class="section">
+   <h2>مهامي <small id="taskCount"></small></h2>
+   <div class="preview inset" id="taskList"></div>
+   <form class="addrow" id="taskForm">
+    <input id="taskInput" placeholder="اكتب مهمة جديدة…" autocomplete="off">
+    <button class="raised" type="submit">إضافة</button>
+   </form>
+  </div>
+ </div>
+</div>
+
+<button class="fab raised" id="fab" title="موعد جديد">+</button>
+
+<div class="sheet" id="sheet">
+ <form class="panel" id="apptForm">
+  <h3>موعد جديد</h3>
+  <label>العنوان</label><input id="fTitle" required placeholder="مثال: مراجعة الفقه">
+  <div class="row2">
+   <div><label>التاريخ</label><input id="fDate" type="date" required></div>
+   <div><label>الوقت</label><input id="fTime" type="time" required></div>
+  </div>
+  <label>المكان (اختياري)</label><input id="fPlace" placeholder="مثال: المعهد">
+  <label>التنبيه</label>
+  <select id="fRemind">
+   <option value="0">في نفس الوقت</option>
+   <option value="10" selected>قبلها بـ 10 دقائق</option>
+   <option value="30">قبلها بنصف ساعة</option>
+   <option value="60">قبلها بساعة</option>
+   <option value="1440">قبلها بيوم</option>
+  </select>
+  <button class="save raised" type="submit">حفظ الموعد</button>
+ </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const key='soft-scheduler-v1';
+let store;
+try{store=JSON.parse(localStorage.getItem(key))}catch(e){}
+if(!store){store={appts:[
+ {id:1,title:'امتحان الفقه',date:'2026-12-31',time:'09:00',place:'المعهد',remind:1440,notified:false},
+ {id:2,title:'امتحان القرآن والصرف',date:'2027-01-03',time:'09:00',place:'المعهد',remind:1440,notified:false},
+ {id:3,title:'امتحان التفسير والنحو',date:'2027-01-04',time:'09:00',place:'المعهد',remind:1440,notified:false}
+],tasks:[]};save()}
+function save(){localStorage.setItem(key,JSON.stringify(store))}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let sel=new Date();sel.setHours(0,0,0,0);
+let mode='week';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function visibleDays(){
+ const days=[];
+ if(mode==='week'){const s=new Date(sel);s.setDate(s.getDate()-s.getDay());
+  for(let i=0;i<7;i++){const d=new Date(s);d.setDate(s.getDate()+i);days.push({d,dim:d.getMonth()!==sel.getMonth()})}}
+ else{const first=new Date(sel.getFullYear(),sel.getMonth(),1),s=new Date(first);s.setDate(1-first.getDay());
+  for(let i=0;i<42;i++){const d=new Date(s);d.setDate(s.getDate()+i);days.push({d,dim:d.getMonth()!==sel.getMonth()})}}
+ return days;
+}
+function render(){
+ $('bigNum').textContent=sel.getDate();
+ $('weekday').textContent=DAYS[sel.getDay()];
+ $('monthYear').textContent=MONTHS[sel.getMonth()]+' '+sel.getFullYear();
+ $('btnWeek').classList.toggle('on',mode==='week');
+ $('btnMonth').classList.toggle('on',mode==='month');
+ $('switch').classList.toggle('month',mode==='month');
+ const days=visibleDays(),grid=$('grid');grid.innerHTML='';
+ let selIdx=0;
+ days.forEach(({d,dim},i)=>{
+  const n=store.appts.filter(a=>a.date===iso(d)).length;
+  const b=document.createElement('button');b.className='day'+(dim?' dim':'')+(iso(d)===iso(sel)?' sel':'');
+  b.innerHTML=d.getDate()+'<span class="dots">'+'<i></i>'.repeat(Math.min(3,n))+'</span>';
+  b.onclick=()=>{sel=new Date(d);render()};
+  grid.appendChild(b);if(iso(d)===iso(sel))selIdx=i;
+ });
+ requestAnimationFrame(()=>{
+  const cell=grid.children[selIdx],puck=$('puck'),track=$('track');
+  if(cell){const x=cell.offsetLeft+4,y=cell.offsetTop+3;
+   puck.style.transform=`translate(${x}px,${y}px)`;puck.style.width=(cell.offsetWidth-8)+'px'}
+ });
+ renderAppts();renderTasks();
+}
+function renderAppts(){
+ const list=store.appts.filter(a=>a.date===iso(sel)).sort((a,b)=>a.time.localeCompare(b.time));
+ $('apptCount').textContent=list.length?list.length+' موعد':'';
+ $('apptList').innerHTML=list.length?list.map(a=>
+  `<div class="appt"><div class="bar"></div><div class="time">${a.time}</div>
+   <div><div class="t">${esc(a.title)}</div>${a.place?`<div class="p">${esc(a.place)}</div>`:''}</div>
+   <button class="del" data-del="${a.id}" title="حذف">✕</button></div>`).join('')
+  :'<div class="empty"><b>●</b> لا توجد مواعيد في هذا اليوم — دوس + لإضافة موعد</div>';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+  store.appts=store.appts.filter(a=>a.id!=b.dataset.del);save();render();toast('اتحذف الموعد')});
+}
+function renderTasks(){
+ const list=store.tasks.filter(t=>t.date===iso(sel));
+ $('taskCount').textContent=list.length?list.filter(t=>t.done).length+' من '+list.length+' اتنجزت':'';
+ $('taskList').innerHTML=list.length?list.map(t=>
+  `<div class="task ${t.done?'done':''}">
+   <button class="check ${t.done?'inset':'raised'}" data-check="${t.id}">${t.done?'✓':''}</button>
+   <div class="tt">${esc(t.title)}</div>
+   <button class="del" data-tdel="${t.id}" title="حذف">✕</button></div>`).join('')
+  :'<div class="empty"><b>●</b> لا توجد مهام في هذا اليوم</div>';
+ document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+  const t=store.tasks.find(x=>x.id==b.dataset.check);t.done=!t.done;save();renderTasks()});
+ document.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{
+  store.tasks=store.tasks.filter(t=>t.id!=b.dataset.tdel);save();renderTasks()});
+}
+let toastTimer;
+function toast(html){const t=$('toast');t.innerHTML=html;t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),4200)}
+
+$('btnWeek').onclick=()=>{mode='week';render()};
+$('btnMonth').onclick=()=>{mode='month';render()};
+$('prev').onclick=()=>{mode==='week'?sel.setDate(sel.getDate()-7):sel.setMonth(sel.getMonth()-1);render()};
+$('next').onclick=()=>{mode==='week'?sel.setDate(sel.getDate()+7):sel.setMonth(sel.getMonth()+1);render()};
+$('todayBtn').onclick=()=>{sel=new Date();sel.setHours(0,0,0,0);render()};
+
+$('fab').onclick=()=>{$('fDate').value=iso(sel);$('sheet').classList.add('open');$('fTitle').focus()};
+$('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').classList.remove('open')};
+$('apptForm').onsubmit=e=>{e.preventDefault();
+ store.appts.push({id:Date.now(),title:$('fTitle').value.trim(),date:$('fDate').value,
+  time:$('fTime').value,place:$('fPlace').value.trim(),remind:+$('fRemind').value,notified:false});
+ const d=$('fDate').value;save();$('sheet').classList.remove('open');e.target.reset();
+ sel=new Date(d+'T00:00');render();toast('اتحفظ الموعد <b>✓</b>')};
+$('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskInput').value.trim();if(!v)return;
+ store.tasks.push({id:Date.now(),title:v,date:iso(sel),done:false});save();
+ $('taskInput').value='';renderTasks()};
+
+$('bell').onclick=async()=>{
+ if(!('Notification' in window)){toast('المتصفح ده لا يدعم الإشعارات، التنبيه هيظهر داخل التطبيق');return}
+ const p=await Notification.requestPermission();
+ toast(p==='granted'?'التنبيهات اتفعّلت <b>🔔</b>':'التنبيه هيظهر داخل التطبيق بس')};
+function checkReminders(){
+ const now=Date.now();
+ store.appts.forEach(a=>{
+  const when=new Date(a.date+'T'+a.time).getTime()-a.remind*60000;
+  if(!a.notified&&now>=when&&now<when+3600000){a.notified=true;save();
+   toast('⏰ <b>'+esc(a.title)+'</b> — '+a.time+(a.place?' · '+esc(a.place):''));
+   if('Notification' in window&&Notification.permission==='granted')
+    new Notification('موعدك قرب: '+a.title,{body:a.time+(a.place?' · '+a.place:'')});}
+ });
+}
+setInterval(checkReminders,20000);
+render();checkReminders();
+</script>
+</body>
+</html>
